@@ -1,0 +1,2853 @@
+<!DOCTYPE html>
+<!-- ProfitPilot Personal Trial - GitHub Pages / VS Code compatible single-file app -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>ProfitPilot Personal Trial - Test 4</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f3f6fb;
+      color: #1f2937;
+    }
+
+    .app-header {
+      background: linear-gradient(135deg, #0f172a, #1d4ed8);
+      color: white;
+      padding: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .app-header h1 {
+      margin: 0;
+      font-size: 28px;
+    }
+
+    .app-header p {
+      margin: 6px 0 0;
+      opacity: 0.9;
+    }
+
+    .version-badge {
+      background: rgba(255, 255, 255, 0.16);
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: bold;
+      margin-top: 8px;
+      display: inline-block;
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 24px auto;
+      padding: 0 16px 40px;
+    }
+
+    .card,
+    .welcome-card,
+    .metric-card,
+    .chart-card {
+      background: white;
+      border-radius: 18px;
+      box-shadow: 0 8px 25px rgba(15, 23, 42, 0.08);
+    }
+
+    .card {
+      padding: 22px;
+      margin-bottom: 22px;
+    }
+
+    .card h2 {
+      margin-top: 0;
+    }
+
+    .muted {
+      color: #64748b;
+      font-size: 14px;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    input,
+    select,
+    textarea,
+    button {
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      font-size: 15px;
+      font-family: Arial, sans-serif;
+    }
+
+    textarea {
+      min-height: 45px;
+      resize: vertical;
+    }
+
+    button {
+      background: #1d4ed8;
+      color: white;
+      border: none;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    button:hover {
+      background: #1e40af;
+    }
+
+    .danger-btn {
+      background: #dc2626;
+    }
+
+    .danger-btn:hover {
+      background: #991b1b;
+    }
+
+    .dashboard {
+      margin-bottom: 22px;
+    }
+
+    .welcome-card {
+      padding: 22px;
+      margin-bottom: 18px;
+    }
+
+    .card-grid,
+    .comparison-grid,
+    .principle-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+
+    .metric-card,
+    .comparison-card,
+    .principle-card {
+      padding: 18px;
+    }
+
+    .metric-card p,
+    .comparison-card p,
+    .principle-card p {
+      margin: 0;
+      color: #64748b;
+      font-size: 14px;
+    }
+
+    .metric-card h3,
+    .comparison-card h3,
+    .principle-card h3 {
+      margin: 10px 0 0;
+      font-size: 22px;
+    }
+
+    .comparison-card,
+    .principle-card {
+      background: #f8fafc;
+      border-radius: 16px;
+      border: 1px solid #e2e8f0;
+    }
+
+    .comparison-card small {
+      display: block;
+      font-weight: bold;
+    }
+
+    .positive-change {
+      color: #059669;
+    }
+
+    .negative-change {
+      color: #dc2626;
+    }
+
+    .neutral-change {
+      color: #64748b;
+    }
+
+    .chart-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+
+    .chart-card {
+      padding: 18px;
+    }
+
+    .chart-card h3 {
+      margin-top: 0;
+    }
+
+    canvas {
+      max-height: 320px;
+    }
+
+    .table-wrapper {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 1200px;
+    }
+
+    th,
+    td {
+      padding: 12px;
+      border-bottom: 1px solid #e2e8f0;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: #f8fafc;
+    }
+
+    .delete-btn {
+      background: #dc2626;
+      padding: 8px 10px;
+      border-radius: 8px;
+    }
+
+    .insights-box {
+      display: grid;
+      gap: 10px;
+    }
+
+    .insight {
+      padding: 14px;
+      border-radius: 12px;
+      background: #eff6ff;
+      border-left: 5px solid #2563eb;
+    }
+
+    .warning {
+      background: #fff7ed;
+      border-left-color: #f97316;
+    }
+
+    .good {
+      background: #ecfdf5;
+      border-left-color: #10b981;
+    }
+
+    .danger {
+      background: #fef2f2;
+      border-left-color: #ef4444;
+    }
+
+    .list-box {
+      margin-top: 18px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .list-item {
+      background: #f8fafc;
+      padding: 12px;
+      border-radius: 10px;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .button-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .import-label {
+      background: #0f172a;
+      color: white;
+      padding: 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .import-label input {
+      display: none;
+    }
+
+    .principle-box,
+    .matching-box {
+      background: #eef2ff;
+      border-left: 5px solid #4f46e5;
+      padding: 14px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+      color: #312e81;
+    }
+
+    .report-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+    }
+
+    .report-box {
+      background: #f8fafc;
+      border-radius: 14px;
+      padding: 16px;
+      border: 1px solid #e2e8f0;
+    }
+
+    .report-box h3 {
+      margin-top: 0;
+    }
+
+    .report-row {
+      display: flex;
+      justify-content: space-between;
+      border-bottom: 1px solid #e2e8f0;
+      padding: 8px 0;
+      gap: 12px;
+    }
+
+    .report-row strong {
+      text-align: right;
+    }
+
+    .report-total {
+      font-weight: bold;
+      background: #eef2ff;
+      padding-left: 8px;
+      padding-right: 8px;
+      border-radius: 8px;
+    }
+
+    .status-pill {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: bold;
+      background: #e0f2fe;
+      color: #0369a1;
+    }
+
+
+    .project-progress {
+      width: 100%;
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+
+    .project-progress-fill {
+      height: 100%;
+      background: #1d4ed8;
+      border-radius: 999px;
+    }
+
+    .project-card {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 16px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .project-card h3 {
+      margin: 0;
+    }
+
+
+    .completion-checklist {
+      display: grid;
+      gap: 8px;
+      background: #f8fafc;
+      border-radius: 12px;
+      padding: 12px;
+      border: 1px solid #e2e8f0;
+    }
+
+    .check-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 6px;
+    }
+
+    .done-good {
+      color: #059669;
+      font-weight: bold;
+    }
+
+    .done-warning {
+      color: #dc2626;
+      font-weight: bold;
+    }
+
+    @media (max-width: 900px) {
+      .form-grid,
+      .card-grid,
+      .chart-grid,
+      .comparison-grid,
+      .principle-grid,
+      .report-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .app-header {
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header class="app-header">
+    <div>
+      <h1>ProfitPilot Personal Trial</h1>
+      <p>Record → Organize → Match → Accrue → Depreciate → Plan Projects → Compare → Analyze → Advise</p>
+      <span class="version-badge">Test 3 Checked | Smart Depreciation + Fixes</span>
+    </div>
+
+    <button id="resetAppBtn" class="danger-btn">Reset Demo Data</button>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <h2>Customer Registration</h2>
+      <p class="muted">
+        This applies the separate entity and monetary unit principles. Your personal trial is treated like a small reporting entity.
+      </p>
+
+      <form id="profileForm" class="form-grid">
+        <input type="text" id="customerName" placeholder="Your name or entity name" required />
+        <input type="text" id="currency" placeholder="Currency e.g. NT$" value="NT$" required />
+        <input type="number" id="monthlyIncomeTarget" placeholder="Monthly income target" required />
+        <input type="number" id="emergencyFundTarget" placeholder="Emergency fund target" required />
+        <input type="number" id="materialityThreshold" placeholder="Materiality threshold e.g. 100" value="100" required />
+        <button type="submit">Save Profile</button>
+      </form>
+    </section>
+
+    <section id="dashboardSection" class="dashboard hidden">
+      <div class="welcome-card">
+        <h2 id="welcomeText">Welcome</h2>
+        <p id="profileSummary"></p>
+      </div>
+
+      <div class="card-grid">
+        <div class="metric-card">
+          <p>Recognized Income</p>
+          <h3 id="totalIncome">0</h3>
+        </div>
+
+        <div class="metric-card">
+          <p>Recognized Expenses</p>
+          <h3 id="totalExpenses">0</h3>
+        </div>
+
+        <div class="metric-card">
+          <p>Depreciation Expense</p>
+          <h3 id="depreciationExpense">0</h3>
+        </div>
+
+        <div class="metric-card">
+          <p>Final Net Surplus</p>
+          <h3 id="netBalance">0</h3>
+        </div>
+
+        <div class="metric-card">
+          <p>Cash Balance</p>
+          <h3 id="cashBalance">0</h3>
+        </div>
+
+        <div class="metric-card">
+          <p>Savings Rate</p>
+          <h3 id="savingsRate">0%</h3>
+        </div>
+
+        <div class="metric-card">
+          <p>Total Assets</p>
+          <h3 id="totalAssetsDisplay">0</h3>
+        </div>
+
+        <div class="metric-card">
+          <p>Total Liabilities</p>
+          <h3 id="totalLiabilitiesDisplay">0</h3>
+        </div>
+
+        <div class="metric-card">
+          <p>Final Equity / Net Worth</p>
+          <h3 id="netWorthTotal">0</h3>
+        </div>
+
+        <div class="metric-card">
+          <p>Receivables</p>
+          <h3 id="receivablesTotal">0</h3>
+        </div>
+
+        <div class="metric-card">
+          <p>Payables</p>
+          <h3 id="payablesTotal">0</h3>
+        </div>
+
+        <div class="metric-card">
+          <p>Cash Runway</p>
+          <h3 id="cashRunway">0 days</h3>
+        </div>
+
+        <div class="metric-card">
+          <p>Project Budget</p>
+          <h3 id="projectBudgetTotal">0</h3>
+        </div>
+
+        <div class="metric-card">
+          <p>Project Funding</p>
+          <h3 id="projectFundingTotal">0</h3>
+        </div>
+
+        <div class="metric-card">
+          <p>Project Spending</p>
+          <h3 id="projectSpendingTotal">0</h3>
+        </div>
+
+        <div class="metric-card">
+          <p>Project Funding Gap</p>
+          <h3 id="projectFundingGap">0</h3>
+        </div>
+
+        <div class="metric-card">
+          <p>Projects Done</p>
+          <h3 id="projectsDoneTotal">0</h3>
+        </div>
+
+
+        <div class="metric-card">
+          <p>Health Score</p>
+          <h3 id="healthScore">0/100</h3>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Accounting Principles Applied</h2>
+      <p class="muted">
+        Test 3 preserves the original ProfitPilot structure while adding smart suggested depreciation rates for phones, laptops, books, furniture, electronics, and other assets.
+      </p>
+
+      <div class="principle-grid">
+        <div class="principle-card">
+          <p>Separate Entity</p>
+          <h3>Profile-based records</h3>
+        </div>
+        <div class="principle-card">
+          <p>Monetary Unit</p>
+          <h3>One currency</h3>
+        </div>
+        <div class="principle-card">
+          <p>Periodicity</p>
+          <h3>Monthly reports</h3>
+        </div>
+        <div class="principle-card">
+          <p>Matching</p>
+          <h3>Accounting month</h3>
+        </div>
+        <div class="principle-card">
+          <p>Accrual Basis</p>
+          <h3>Paid / unpaid</h3>
+        </div>
+        <div class="principle-card">
+          <p>Depreciation</p>
+          <h3>Straight-line method</h3>
+        </div>
+        <div class="principle-card">
+          <p>Balance Sheet</p>
+          <h3>Assets = Liabilities + Equity</h3>
+        </div>
+        <div class="principle-card">
+          <p>Disclosure</p>
+          <h3>Notes & references</h3>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Monthly Comparison</h2>
+      <p class="muted">
+        Compares the latest accounting month with the previous accounting month.
+      </p>
+
+      <div id="monthlyComparisonBox" class="comparison-grid"></div>
+    </section>
+
+    <section class="card">
+      <h2>Record Transaction</h2>
+
+      <div class="matching-box">
+        <strong>Matching + Accrual Basis:</strong>
+        Transaction date records when money moved. Accounting month records which month the income or expense belongs to.
+        Status shows whether the transaction is paid/received or still unpaid/accrued.
+      </div>
+
+      <form id="transactionForm" class="form-grid">
+        <input type="date" id="transactionDate" required />
+        <input type="month" id="accountingMonth" required />
+
+        <select id="transactionType" required>
+          <option value="">Select type</option>
+          <option value="income">Income</option>
+          <option value="expense">Expense</option>
+          <option value="savings">Savings</option>
+          <option value="investment">Investment Contribution</option>
+          <option value="debt">Debt Payment</option>
+        </select>
+
+        <select id="status" required>
+          <option value="">Status</option>
+          <option value="paid">Paid / Received</option>
+          <option value="unpaid">Unpaid / Accrued</option>
+        </select>
+
+        <select id="category" required>
+          <option value="">Select category</option>
+          <option value="Food">Food</option>
+          <option value="Transport">Transport</option>
+          <option value="Rent/Housing">Rent/Housing</option>
+          <option value="School">School</option>
+          <option value="Phone/Data">Phone/Data</option>
+          <option value="Personal">Personal</option>
+          <option value="Church/Giving">Church/Giving</option>
+          <option value="ETF">ETF</option>
+          <option value="CFD Learning">CFD Learning</option>
+          <option value="Emergency Fund">Emergency Fund</option>
+          <option value="Other">Other</option>
+          <option value="Project">Project</option>
+        </select>
+
+        <input type="number" id="amount" placeholder="Amount" required />
+        <input type="text" id="description" placeholder="Description e.g. June rent paid in May" required />
+        <input type="text" id="paymentMethod" placeholder="Payment method e.g. Cash, Bank, Card" required />
+        <input type="text" id="reference" placeholder="Reference / receipt / proof" />
+        <textarea id="transactionNote" placeholder="Disclosure note or explanation"></textarea>
+
+        <button type="submit">Add Transaction</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>Set Monthly Category Budget</h2>
+
+      <form id="budgetForm" class="form-grid">
+        <input type="month" id="budgetMonth" required />
+
+        <select id="budgetCategory" required>
+          <option value="">Select category</option>
+          <option value="Food">Food</option>
+          <option value="Transport">Transport</option>
+          <option value="Rent/Housing">Rent/Housing</option>
+          <option value="School">School</option>
+          <option value="Phone/Data">Phone/Data</option>
+          <option value="Personal">Personal</option>
+          <option value="Church/Giving">Church/Giving</option>
+          <option value="ETF">ETF</option>
+          <option value="CFD Learning">CFD Learning</option>
+          <option value="Emergency Fund">Emergency Fund</option>
+          <option value="Other">Other</option>
+          <option value="Project">Project</option>
+        </select>
+
+        <input type="number" id="budgetAmount" placeholder="Monthly budget amount" required />
+        <button type="submit">Save Budget</button>
+      </form>
+
+      <div id="budgetList" class="list-box"></div>
+    </section>
+
+    <section class="card">
+      <h2>Asset Register</h2>
+      <p class="muted">
+        Includes asset columns and depreciation. The app suggests an annual depreciation percentage based on asset type, then calculates straight-line depreciation automatically.
+      </p>
+
+      <div class="principle-box">
+        <strong>Suggested depreciation rates:</strong>
+        Phone 33.33% yearly, Laptop 33.33% yearly, Books 20% yearly,
+        Furniture 10% yearly, Electronics 25% yearly, Equipment 20% yearly,
+        Other assets 20% yearly. Cash, bank balances, and investment assets are normally non-depreciable.
+      </div>
+
+      <form id="assetForm" class="form-grid">
+        <input type="date" id="assetDate" required />
+        <input type="month" id="assetAccountingMonth" required />
+        <input type="text" id="assetName" placeholder="Asset name e.g. Laptop, Phone" required />
+
+        <select id="assetCategory" required>
+          <option value="">Asset category</option>
+          <option value="Cash">Cash</option>
+          <option value="Bank">Bank</option>
+          <option value="Phone">Phone</option>
+          <option value="Laptop">Laptop</option>
+          <option value="Books">Books</option>
+          <option value="Furniture">Furniture</option>
+          <option value="Equipment">Equipment</option>
+          <option value="Electronics">Electronics</option>
+          <option value="Investment Asset">Investment Asset</option>
+          <option value="Other Asset">Other Asset</option>
+        </select>
+
+        <input type="number" id="assetCost" placeholder="Historical cost" required />
+        <input type="number" id="assetCurrentValue" placeholder="Current estimated value" required />
+        <input type="number" id="assetResidualValue" placeholder="Residual value" value="0" required />
+        <input type="number" id="assetUsefulLife" placeholder="Useful life in months" value="36" required />
+        <input type="number" id="assetDepreciationRate" placeholder="Suggested annual depreciation %" value="33.33" step="0.01" required />
+
+        <select id="assetDepreciable" required>
+          <option value="yes">Depreciable asset</option>
+          <option value="no">Non-depreciable asset</option>
+        </select>
+
+        <textarea id="assetNote" placeholder="Asset note / valuation basis"></textarea>
+        <button type="submit">Save Asset</button>
+      </form>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Month</th>
+              <th>Asset</th>
+              <th>Category</th>
+              <th>Historical Cost</th>
+              <th>Current Value</th>
+              <th>Residual Value</th>
+              <th>Useful Life</th>
+              <th>Annual Depreciation %</th>
+              <th>Monthly Depreciation</th>
+              <th>Accumulated Depreciation</th>
+              <th>Book Value</th>
+              <th>Conservative Value</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="assetTable"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Liability Register</h2>
+      <p class="muted">
+        Includes liability columns for a clearer balance sheet structure.
+      </p>
+
+      <form id="liabilityForm" class="form-grid">
+        <input type="date" id="liabilityDate" required />
+        <input type="month" id="liabilityAccountingMonth" required />
+        <input type="text" id="liabilityName" placeholder="Liability name e.g. Loan, unpaid bill" required />
+
+        <select id="liabilityCategory" required>
+          <option value="">Liability category</option>
+          <option value="Accounts Payable">Accounts Payable</option>
+          <option value="Loan">Loan</option>
+          <option value="Credit">Credit</option>
+          <option value="Unpaid Bill">Unpaid Bill</option>
+          <option value="Other Liability">Other Liability</option>
+        </select>
+
+        <input type="number" id="liabilityAmount" placeholder="Amount owed" required />
+
+        <select id="liabilityStatus" required>
+          <option value="outstanding">Outstanding</option>
+          <option value="paid">Paid/Settled</option>
+        </select>
+
+        <textarea id="liabilityNote" placeholder="Liability note"></textarea>
+        <button type="submit">Save Liability</button>
+      </form>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Month</th>
+              <th>Liability</th>
+              <th>Category</th>
+              <th>Amount</th>
+              <th>Status</th>
+              <th>Note</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="liabilityTable"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Investment Snapshot</h2>
+      <p class="muted">
+        Record investment cost and current value. ROI uses latest snapshot per investment name to avoid double counting.
+      </p>
+
+      <form id="investmentForm" class="form-grid">
+        <input type="date" id="investmentDate" required />
+        <input type="month" id="investmentAccountingMonth" required />
+        <input type="text" id="investmentName" placeholder="Investment name e.g. ETF Portfolio" required />
+        <input type="number" id="totalInvested" placeholder="Total invested / historical cost" required />
+        <input type="number" id="currentValue" placeholder="Current value" required />
+        <textarea id="investmentNote" placeholder="Investment note"></textarea>
+        <button type="submit">Save Investment Snapshot</button>
+      </form>
+    </section>
+
+
+    <section class="card">
+      <h2>Project Management Finance</h2>
+      <p class="muted">
+        Plan and track money for projects such as building, driving school, travel, school costs, church projects, equipment purchases, or any goal that needs funding. Test 4 separates expected cost, actual spending, variance, and project completion checking.
+      </p>
+
+      <div class="principle-box">
+        <strong>Project principle:</strong>
+        A project is treated like a mini cost center. You record the project budget, planned funding, deadline, priority, and actual contributions/spending from the customer interface.
+      </div>
+
+      <form id="projectForm" class="form-grid">
+        <input type="date" id="projectDate" required />
+        <input type="month" id="projectAccountingMonth" required />
+        <input type="text" id="projectName" placeholder="Project name e.g. Driving School" required />
+
+        <select id="projectCategory" required>
+          <option value="">Project category</option>
+          <option value="Building">Building</option>
+          <option value="Driving School">Driving School</option>
+          <option value="Education">Education</option>
+          <option value="Travel">Travel</option>
+          <option value="Church">Church</option>
+          <option value="Business">Business</option>
+          <option value="Asset Purchase">Asset Purchase</option>
+          <option value="Other Project">Other Project</option>
+        </select>
+
+        <input type="number" id="projectBudget" placeholder="Expected total cost / project budget" required />
+        <input type="number" id="projectFunding" placeholder="Funding saved/available now" required />
+        <input type="number" id="projectSpent" placeholder="Actual amount spent so far" required />
+        <input type="number" id="projectExpectedContribution" placeholder="Expected monthly contribution" value="0" required />
+        <input type="number" id="projectActualContribution" placeholder="Actual monthly contribution" value="0" required />
+        <input type="date" id="projectDeadline" required />
+
+        <select id="projectPriority" required>
+          <option value="High">High priority</option>
+          <option value="Medium">Medium priority</option>
+          <option value="Low">Low priority</option>
+        </select>
+
+        <select id="projectStatus" required>
+          <option value="Planning">Planning</option>
+          <option value="Active">Active</option>
+          <option value="Paused">Paused</option>
+          <option value="Completed">Completed</option>
+        </select>
+
+        <select id="projectDeliverableDone" required>
+          <option value="no">Deliverable not completed</option>
+          <option value="yes">Deliverable completed</option>
+        </select>
+
+        <select id="projectFullyPaid" required>
+          <option value="no">Not fully paid</option>
+          <option value="yes">Fully paid</option>
+        </select>
+
+        <select id="projectProofAdded" required>
+          <option value="no">No completion proof yet</option>
+          <option value="yes">Completion proof added</option>
+        </select>
+
+        <textarea id="projectNote" placeholder="Project note, risk, supplier, payment plan, or completion proof details"></textarea>
+        <button type="submit">Save Project</button>
+      </form>
+
+      <div id="projectList" class="list-box"></div>
+    </section>
+
+    <section class="card">
+      <h2>Accounting Notes / Full Disclosure</h2>
+      <p class="muted">
+        Record explanations, assumptions, unusual events, or material decisions.
+      </p>
+
+      <form id="noteForm" class="form-grid">
+        <input type="date" id="noteDate",
+        "projectDate" required />
+        <input type="month" id="noteAccountingMonth",
+        "projectAccountingMonth" required />
+        <input type="text" id="noteTitle" placeholder="Note title" required />
+        <textarea id="noteText" placeholder="Full disclosure note" required></textarea>
+        <button type="submit">Save Note</button>
+      </form>
+
+      <div id="notesList" class="list-box"></div>
+    </section>
+
+
+    <section class="card">
+      <h2>Project Finance Summary</h2>
+      <p class="muted">
+        Shows total project budgets, funding, spending, remaining balance, and funding gaps.
+      </p>
+
+      <div id="projectFinanceSummary" class="report-grid"></div>
+    </section>
+
+    <section class="card">
+      <h2>Financial Statement</h2>
+      <p class="muted">
+        This is the mini ProfitPilot income statement. It includes income, expenses, depreciation, and final net surplus/deficit.
+      </p>
+
+      <div id="financialStatement" class="report-grid"></div>
+    </section>
+
+    <section class="card">
+      <h2>Final Balance Sheet</h2>
+      <p class="muted">
+        Final balance sheet uses: Assets = Liabilities + Equity. Assets include cash, receivables, assets after depreciation, and investments.
+      </p>
+
+      <div id="finalBalanceSheet" class="report-grid"></div>
+    </section>
+
+    <section class="card">
+      <h2>Receivables and Payables</h2>
+      <p class="muted">
+        Unpaid income becomes receivables. Unpaid expenses become payables.
+      </p>
+
+      <div id="receivablesPayablesBox" class="report-grid"></div>
+    </section>
+
+    <section class="card">
+      <h2>Financial Insights</h2>
+      <div id="insightsBox" class="insights-box"></div>
+    </section>
+
+    <section class="card">
+      <h2>Trend Graphs</h2>
+
+      <div class="chart-grid">
+        <div class="chart-card">
+          <h3>Recognized Income vs Expenses</h3>
+          <canvas id="incomeExpenseChart"></canvas>
+        </div>
+
+        <div class="chart-card">
+          <h3>Assets vs Liabilities</h3>
+          <canvas id="assetsLiabilitiesChart"></canvas>
+        </div>
+
+        <div class="chart-card">
+          <h3>Conservative Net Worth Trend</h3>
+          <canvas id="netWorthChart"></canvas>
+        </div>
+
+        <div class="chart-card">
+          <h3>Depreciation Trend</h3>
+          <canvas id="depreciationChart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Transaction History</h2>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Transaction Date</th>
+              <th>Accounting Month</th>
+              <th>Description</th>
+              <th>Type</th>
+              <th>Status</th>
+              <th>Category</th>
+              <th>Amount</th>
+              <th>Method</th>
+              <th>Reference</th>
+              <th>Note</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+
+          <tbody id="transactionTable"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Backup and Restore</h2>
+
+      <div class="button-row">
+        <button id="exportJsonBtn">Export JSON Backup</button>
+        <button id="exportCsvBtn">Export CSV</button>
+
+        <label class="import-label">
+          Import JSON
+          <input type="file" id="importJsonInput" accept=".json" />
+        </label>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEYS = {
+      profile: "profitpilot_profile_test4",
+      transactions: "profitpilot_transactions_test4",
+      budgets: "profitpilot_budgets_test4",
+      investments: "profitpilot_investments_test4",
+      assets: "profitpilot_assets_test4",
+      liabilities: "profitpilot_liabilities_test4",
+      notes: "profitpilot_notes_test4",
+      projects: "profitpilot_projects_test4"
+    };
+
+    let incomeExpenseChart;
+    let assetsLiabilitiesChart;
+    let netWorthChart;
+    let depreciationChart;
+
+    const profileForm = document.getElementById("profileForm");
+    const transactionForm = document.getElementById("transactionForm");
+    const budgetForm = document.getElementById("budgetForm");
+    const investmentForm = document.getElementById("investmentForm");
+    const assetForm = document.getElementById("assetForm");
+    const liabilityForm = document.getElementById("liabilityForm");
+    const noteForm = document.getElementById("noteForm");
+    const projectForm = document.getElementById("projectForm");
+    const assetCategoryInput = document.getElementById("assetCategory");
+
+    document.addEventListener("DOMContentLoaded", () => {
+      setDefaultDates();
+      renderApp();
+    });
+
+    assetCategoryInput.addEventListener("change", () => {
+      applySuggestedDepreciationRate();
+    });
+
+    function setDefaultDates() {
+      const today = new Date().toISOString().split("T")[0];
+      const currentMonth = today.slice(0, 7);
+
+      [
+        "transactionDate",
+        "investmentDate",
+        "assetDate",
+        "liabilityDate",
+        "noteDate"
+      ].forEach((id) => {
+        document.getElementById(id).value = today;
+      });
+
+      [
+        "accountingMonth",
+        "budgetMonth",
+        "investmentAccountingMonth",
+        "assetAccountingMonth",
+        "liabilityAccountingMonth",
+        "noteAccountingMonth"
+      ].forEach((id) => {
+        document.getElementById(id).value = currentMonth;
+      });
+    }
+
+    function getSuggestedDepreciationSettings(category) {
+      const settings = {
+        "Phone": {
+          rate: 33.33,
+          usefulLifeMonths: 36,
+          depreciable: "yes",
+          explanation: "Phones usually lose value quickly, so a 3-year straight-line life is reasonable for a small personal/business trial."
+        },
+        "Laptop": {
+          rate: 33.33,
+          usefulLifeMonths: 36,
+          depreciable: "yes",
+          explanation: "Laptops are commonly estimated over about 3 years because performance and resale value decline quickly."
+        },
+        "Books": {
+          rate: 20,
+          usefulLifeMonths: 60,
+          depreciable: "yes",
+          explanation: "Books are slower-use learning assets, so a 5-year life is a reasonable simplified estimate."
+        },
+        "Furniture": {
+          rate: 10,
+          usefulLifeMonths: 120,
+          depreciable: "yes",
+          explanation: "Furniture generally lasts longer, so a 10-year life is a conservative simplified estimate."
+        },
+        "Equipment": {
+          rate: 20,
+          usefulLifeMonths: 60,
+          depreciable: "yes",
+          explanation: "General equipment is estimated over 5 years in this simplified trial."
+        },
+        "Electronics": {
+          rate: 25,
+          usefulLifeMonths: 48,
+          depreciable: "yes",
+          explanation: "Electronics often become outdated faster than furniture, so a 4-year life is reasonable."
+        },
+        "Other Asset": {
+          rate: 20,
+          usefulLifeMonths: 60,
+          depreciable: "yes",
+          explanation: "Other assets use a default 5-year life unless you change it."
+        },
+        "Cash": {
+          rate: 0,
+          usefulLifeMonths: 0,
+          depreciable: "no",
+          explanation: "Cash is not depreciated."
+        },
+        "Bank": {
+          rate: 0,
+          usefulLifeMonths: 0,
+          depreciable: "no",
+          explanation: "Bank balances are not depreciated."
+        },
+        "Investment Asset": {
+          rate: 0,
+          usefulLifeMonths: 0,
+          depreciable: "no",
+          explanation: "Investments are not depreciated here; they are tracked separately by cost and current value."
+        }
+      };
+
+      return settings[category] || settings["Other Asset"];
+    }
+
+    function applySuggestedDepreciationRate() {
+      const category = document.getElementById("assetCategory").value;
+
+      if (!category) return;
+
+      const settings = getSuggestedDepreciationSettings(category);
+
+      document.getElementById("assetDepreciationRate").value = settings.rate;
+      document.getElementById("assetUsefulLife").value = settings.usefulLifeMonths;
+      document.getElementById("assetDepreciable").value = settings.depreciable;
+    }
+
+    function calculateUsefulLifeFromRate(rate) {
+      const annualRate = Number(rate || 0);
+
+      if (annualRate <= 0) return 0;
+
+      return Math.round(1200 / annualRate);
+    }
+
+    function createId() {
+      if (window.crypto && crypto.randomUUID) {
+        return crypto.randomUUID();
+      }
+
+      return Date.now().toString() + Math.random().toString(16).slice(2);
+    }
+
+    function getData(key, fallback) {
+      const data = localStorage.getItem(key);
+      return data ? JSON.parse(data) : fallback;
+    }
+
+    function saveData(key, value) {
+      localStorage.setItem(key, JSON.stringify(value));
+    }
+
+    function getCurrency() {
+      const profile = getData(STORAGE_KEYS.profile, null);
+      return profile ? profile.currency : "NT$";
+    }
+
+    function getMaterialityThreshold() {
+      const profile = getData(STORAGE_KEYS.profile, null);
+      return profile ? Number(profile.materialityThreshold || 0) : 100;
+    }
+
+    function formatMoney(value) {
+      return `${getCurrency()}${Number(value || 0).toLocaleString()}`;
+    }
+
+    function formatPercentage(value) {
+      return `${Number(value || 0).toFixed(1)}%`;
+    }
+
+    function getAccountingMonth(item) {
+      if (item.accountingMonth) return item.accountingMonth;
+      if (item.date) return item.date.slice(0, 7);
+      if (item.transactionDate) return item.transactionDate.slice(0, 7);
+      return "Unknown";
+    }
+
+    function getTransactionStatus(item) {
+      return item.status || "paid";
+    }
+
+    function getPaidTransactions() {
+      return getData(STORAGE_KEYS.transactions, []).filter((item) => {
+        return getTransactionStatus(item) === "paid";
+      });
+    }
+
+    function getRecognizedTransactions() {
+      return getData(STORAGE_KEYS.transactions, []);
+    }
+
+    function getLatestRecordsByName(records, nameField, upToMonth = null) {
+      const filteredRecords = upToMonth
+        ? records.filter((item) => getAccountingMonth(item) <= upToMonth)
+        : records;
+
+      const sortedRecords = [...filteredRecords].sort((a, b) => {
+        const monthCompare = getAccountingMonth(a).localeCompare(getAccountingMonth(b));
+
+        if (monthCompare !== 0) {
+          return monthCompare;
+        }
+
+        return new Date(a.date || a.transactionDate || "1900-01-01") -
+          new Date(b.date || b.transactionDate || "1900-01-01");
+      });
+
+      const latestMap = {};
+
+      sortedRecords.forEach((record) => {
+        const key = String(record[nameField] || "").trim().toLowerCase();
+
+        if (key) {
+          latestMap[key] = record;
+        }
+      });
+
+      return Object.values(latestMap);
+    }
+
+    function monthsBetween(startMonth, endMonth) {
+      if (!startMonth || !endMonth) return 0;
+
+      const [startYear, startM] = startMonth.split("-").map(Number);
+      const [endYear, endM] = endMonth.split("-").map(Number);
+
+      return Math.max(0, (endYear - startYear) * 12 + (endM - startM) + 1);
+    }
+
+    function calculateMonthlyDepreciation(asset) {
+      if (asset.depreciable !== "yes") return 0;
+
+      const cost = Number(asset.historicalCost || 0);
+      const residual = Number(asset.residualValue || 0);
+      let usefulLife = Number(asset.usefulLifeMonths || 0);
+
+      if (usefulLife <= 0 && Number(asset.depreciationRate || 0) > 0) {
+        usefulLife = calculateUsefulLifeFromRate(asset.depreciationRate);
+      }
+
+      if (usefulLife <= 0) return 0;
+
+      return Math.max(0, (cost - residual) / usefulLife);
+    }
+
+    function calculateAccumulatedDepreciation(asset, upToMonth = null) {
+      if (asset.depreciable !== "yes") return 0;
+
+      const reportMonth = upToMonth || getLatestAccountingMonth();
+      const elapsedMonths = monthsBetween(asset.accountingMonth, reportMonth);
+      const monthlyDepreciation = calculateMonthlyDepreciation(asset);
+
+      return Math.min(
+        monthlyDepreciation * elapsedMonths,
+        Math.max(0, Number(asset.historicalCost || 0) - Number(asset.residualValue || 0))
+      );
+    }
+
+    function calculateAssetBookValue(asset, upToMonth = null) {
+      const cost = Number(asset.historicalCost || 0);
+      const accumulatedDepreciation = calculateAccumulatedDepreciation(asset, upToMonth);
+
+      return Math.max(0, cost - accumulatedDepreciation);
+    }
+
+    function getConservativeAssetValue(asset, upToMonth = null) {
+      const bookValue = calculateAssetBookValue(asset, upToMonth);
+      const currentValue = Number(asset.currentValue || 0);
+
+      if (currentValue <= 0) return bookValue;
+
+      return Math.min(bookValue, currentValue);
+    }
+
+    function getConservativeInvestmentValue(investment) {
+      const historicalCost = Number(investment.totalInvested || 0);
+      const marketValue = Number(investment.currentValue || 0);
+
+      if (historicalCost === 0) return marketValue;
+      if (marketValue === 0) return historicalCost;
+
+      return Math.min(historicalCost, marketValue);
+    }
+
+    function calculateCashBalance(transactions) {
+      const paidTransactions = transactions.filter((item) => {
+        return getTransactionStatus(item) === "paid";
+      });
+
+      const paidIncome = paidTransactions
+        .filter((item) => item.type === "income")
+        .reduce((sum, item) => sum + item.amount, 0);
+
+      const paidExpenses = paidTransactions
+        .filter((item) => item.type === "expense")
+        .reduce((sum, item) => sum + item.amount, 0);
+
+      const paidSavings = paidTransactions
+        .filter((item) => item.type === "savings")
+        .reduce((sum, item) => sum + item.amount, 0);
+
+      const paidInvestments = paidTransactions
+        .filter((item) => item.type === "investment")
+        .reduce((sum, item) => sum + item.amount, 0);
+
+      const paidDebt = paidTransactions
+        .filter((item) => item.type === "debt")
+        .reduce((sum, item) => sum + item.amount, 0);
+
+      return paidIncome - paidExpenses - paidSavings - paidInvestments - paidDebt;
+    }
+
+    profileForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+
+      const profile = {
+        name: document.getElementById("customerName").value.trim(),
+        currency: document.getElementById("currency").value.trim(),
+        monthlyIncomeTarget: Number(document.getElementById("monthlyIncomeTarget").value),
+        emergencyFundTarget: Number(document.getElementById("emergencyFundTarget").value),
+        materialityThreshold: Number(document.getElementById("materialityThreshold").value)
+      };
+
+      saveData(STORAGE_KEYS.profile, profile);
+
+      profileForm.reset();
+      document.getElementById("currency").value = profile.currency || "NT$";
+      document.getElementById("materialityThreshold").value = profile.materialityThreshold || 100;
+
+      renderApp();
+    });
+
+    transactionForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+
+      const transactions = getData(STORAGE_KEYS.transactions, []);
+      const transactionDate = document.getElementById("transactionDate").value;
+
+      const transaction = {
+        id: createId(),
+        transactionDate,
+        date: transactionDate,
+        accountingMonth: document.getElementById("accountingMonth").value,
+        type: document.getElementById("transactionType").value,
+        status: document.getElementById("status").value,
+        category: document.getElementById("category").value,
+        amount: Number(document.getElementById("amount").value),
+        description: document.getElementById("description").value.trim(),
+        paymentMethod: document.getElementById("paymentMethod").value.trim(),
+        reference: document.getElementById("reference").value.trim(),
+        note: document.getElementById("transactionNote").value.trim()
+      };
+
+      transactions.push(transaction);
+      saveData(STORAGE_KEYS.transactions, transactions);
+
+      transactionForm.reset();
+      setDefaultDates();
+      renderApp();
+    });
+
+    budgetForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+
+      const budgets = getData(STORAGE_KEYS.budgets, []);
+
+      const budget = {
+        id: createId(),
+        accountingMonth: document.getElementById("budgetMonth").value,
+        category: document.getElementById("budgetCategory").value,
+        amount: Number(document.getElementById("budgetAmount").value)
+      };
+
+      const updatedBudgets = budgets.filter((item) => {
+        return !(item.accountingMonth === budget.accountingMonth && item.category === budget.category);
+      });
+
+      updatedBudgets.push(budget);
+      saveData(STORAGE_KEYS.budgets, updatedBudgets);
+
+      budgetForm.reset();
+      setDefaultDates();
+      renderApp();
+    });
+
+    investmentForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+
+      const investments = getData(STORAGE_KEYS.investments, []);
+
+      investments.push({
+        id: createId(),
+        date: document.getElementById("investmentDate").value,
+        accountingMonth: document.getElementById("investmentAccountingMonth").value,
+        name: document.getElementById("investmentName").value.trim(),
+        totalInvested: Number(document.getElementById("totalInvested").value),
+        currentValue: Number(document.getElementById("currentValue").value),
+        note: document.getElementById("investmentNote").value.trim()
+      });
+
+      saveData(STORAGE_KEYS.investments, investments);
+
+      investmentForm.reset();
+      setDefaultDates();
+      renderApp();
+    });
+
+    assetForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+
+      const assets = getData(STORAGE_KEYS.assets, []);
+
+      assets.push({
+        id: createId(),
+        date: document.getElementById("assetDate").value,
+        accountingMonth: document.getElementById("assetAccountingMonth").value,
+        name: document.getElementById("assetName").value.trim(),
+        category: document.getElementById("assetCategory").value,
+        historicalCost: Number(document.getElementById("assetCost").value),
+        currentValue: Number(document.getElementById("assetCurrentValue").value),
+        residualValue: Number(document.getElementById("assetResidualValue").value),
+        usefulLifeMonths: Number(document.getElementById("assetUsefulLife").value),
+        depreciationRate: Number(document.getElementById("assetDepreciationRate").value),
+        depreciable: document.getElementById("assetDepreciable").value,
+        suggestedRateExplanation: getSuggestedDepreciationSettings(document.getElementById("assetCategory").value).explanation,
+        note: document.getElementById("assetNote").value.trim()
+      });
+
+      saveData(STORAGE_KEYS.assets, assets);
+
+      assetForm.reset();
+      setDefaultDates();
+      document.getElementById("assetResidualValue").value = 0;
+      document.getElementById("assetUsefulLife").value = 36;
+      document.getElementById("assetDepreciationRate").value = 33.33;
+      renderApp();
+    });
+
+    liabilityForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+
+      const liabilities = getData(STORAGE_KEYS.liabilities, []);
+
+      liabilities.push({
+        id: createId(),
+        date: document.getElementById("liabilityDate").value,
+        accountingMonth: document.getElementById("liabilityAccountingMonth").value,
+        name: document.getElementById("liabilityName").value.trim(),
+        category: document.getElementById("liabilityCategory").value,
+        amount: Number(document.getElementById("liabilityAmount").value),
+        status: document.getElementById("liabilityStatus").value,
+        note: document.getElementById("liabilityNote").value.trim()
+      });
+
+      saveData(STORAGE_KEYS.liabilities, liabilities);
+
+      liabilityForm.reset();
+      setDefaultDates();
+      renderApp();
+    });
+
+
+    projectForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+
+      const projects = getData(STORAGE_KEYS.projects, []);
+
+      projects.push({
+        id: createId(),
+        date: document.getElementById("projectDate").value,
+        accountingMonth: document.getElementById("projectAccountingMonth").value,
+        name: document.getElementById("projectName").value.trim(),
+        category: document.getElementById("projectCategory").value,
+        budget: Number(document.getElementById("projectBudget").value),
+        funding: Number(document.getElementById("projectFunding").value),
+        spent: Number(document.getElementById("projectSpent").value),
+        expectedContribution: Number(document.getElementById("projectExpectedContribution").value),
+        actualContribution: Number(document.getElementById("projectActualContribution").value),
+        deadline: document.getElementById("projectDeadline").value,
+        priority: document.getElementById("projectPriority").value,
+        status: document.getElementById("projectStatus").value,
+        deliverableDone: document.getElementById("projectDeliverableDone").value,
+        fullyPaid: document.getElementById("projectFullyPaid").value,
+        proofAdded: document.getElementById("projectProofAdded").value,
+        note: document.getElementById("projectNote").value.trim()
+      });
+
+      saveData(STORAGE_KEYS.projects, projects);
+
+      projectForm.reset();
+      setDefaultDates();
+      renderApp();
+    });
+
+    noteForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+
+      const notes = getData(STORAGE_KEYS.notes, []);
+
+      notes.push({
+        id: createId(),
+        date: document.getElementById("noteDate").value,
+        accountingMonth: document.getElementById("noteAccountingMonth").value,
+        title: document.getElementById("noteTitle").value.trim(),
+        text: document.getElementById("noteText").value.trim()
+      });
+
+      saveData(STORAGE_KEYS.notes, notes);
+
+      noteForm.reset();
+      setDefaultDates();
+      renderApp();
+    });
+
+    function renderApp() {
+      renderProfile();
+      renderDashboard();
+      renderMonthlyComparison();
+      renderBudgets();
+      renderAssets();
+      renderLiabilities();
+      renderProjects();
+      renderNotes();
+      renderProjectFinanceSummary();
+      renderFinancialStatement();
+      renderFinalBalanceSheet();
+      renderReceivablesPayables();
+      renderInsights();
+      renderCharts();
+      renderTransactions();
+    }
+
+    function renderProfile() {
+      const profile = getData(STORAGE_KEYS.profile, null);
+      const dashboardSection = document.getElementById("dashboardSection");
+
+      if (!profile) {
+        dashboardSection.classList.add("hidden");
+        return;
+      }
+
+      dashboardSection.classList.remove("hidden");
+
+      document.getElementById("welcomeText").textContent = `Welcome, ${profile.name}`;
+      document.getElementById("profileSummary").textContent =
+        `Currency: ${profile.currency} | Monthly income target: ${formatMoney(profile.monthlyIncomeTarget)} | Emergency fund target: ${formatMoney(profile.emergencyFundTarget)} | Materiality threshold: ${formatMoney(profile.materialityThreshold)}`;
+    }
+
+    function sumTransactions(transactions, type) {
+      return transactions
+        .filter((item) => item.type === type)
+        .reduce((sum, item) => sum + item.amount, 0);
+    }
+
+    function calculateAverageDailyExpense(transactions) {
+      const expenses = transactions.filter((item) => item.type === "expense");
+
+      if (expenses.length === 0) return 0;
+
+      const monthTotals = {};
+
+      expenses.forEach((expense) => {
+        const month = getAccountingMonth(expense);
+        monthTotals[month] = (monthTotals[month] || 0) + expense.amount;
+      });
+
+      const totalExpenses = expenses.reduce((sum, item) => sum + item.amount, 0);
+      const numberOfMonths = Object.keys(monthTotals).length || 1;
+
+      return (totalExpenses / numberOfMonths) / 30;
+    }
+
+    function calculateDepreciationExpenseForMonth(month) {
+      const latestAssets = getLatestRecordsByName(getData(STORAGE_KEYS.assets, []), "name", month);
+
+      return latestAssets.reduce((sum, asset) => {
+        if (getAccountingMonth(asset) > month) return sum;
+        return sum + calculateMonthlyDepreciation(asset);
+      }, 0);
+    }
+
+    function calculateTotalAccumulatedDepreciation(upToMonth = null) {
+      const reportMonth = upToMonth || getLatestAccountingMonth();
+      const latestAssets = getLatestRecordsByName(getData(STORAGE_KEYS.assets, []), "name", reportMonth);
+
+      return latestAssets.reduce((sum, asset) => {
+        return sum + calculateAccumulatedDepreciation(asset, reportMonth);
+      }, 0);
+    }
+
+    function calculateTotals() {
+      const transactions = getRecognizedTransactions();
+
+      const totalIncome = sumTransactions(transactions, "income");
+      const totalExpensesBeforeDepreciation = sumTransactions(transactions, "expense");
+      const totalSavings = sumTransactions(transactions, "savings");
+      const totalInvestments = sumTransactions(transactions, "investment");
+      const totalDebtPayments = sumTransactions(transactions, "debt");
+
+      const depreciationExpense = calculateTotalDepreciationAcrossMonths();
+      const totalExpenses = totalExpensesBeforeDepreciation + depreciationExpense;
+
+      const receivables = transactions
+        .filter((item) => item.type === "income" && getTransactionStatus(item) === "unpaid")
+        .reduce((sum, item) => sum + item.amount, 0);
+
+      const payables = transactions
+        .filter((item) => item.type === "expense" && getTransactionStatus(item) === "unpaid")
+        .reduce((sum, item) => sum + item.amount, 0);
+
+      const finalNetSurplus =
+        totalIncome -
+        totalExpenses -
+        totalSavings -
+        totalInvestments -
+        totalDebtPayments;
+
+      const savingsRate = totalIncome > 0 ? (totalSavings / totalIncome) * 100 : 0;
+
+      const paidTransactions = getPaidTransactions();
+
+      const paidExpenses = paidTransactions
+        .filter((item) => item.type === "expense")
+        .reduce((sum, item) => sum + item.amount, 0);
+
+      const cashBalance = calculateCashBalance(transactions);
+
+      const averageDailyExpense = paidExpenses > 0
+        ? calculateAverageDailyExpense(paidTransactions)
+        : 0;
+
+      const cashRunway = averageDailyExpense > 0
+        ? Math.floor(cashBalance / averageDailyExpense)
+        : 0;
+
+      return {
+        totalIncome,
+        totalExpensesBeforeDepreciation,
+        depreciationExpense,
+        totalExpenses,
+        totalSavings,
+        totalInvestments,
+        totalDebtPayments,
+        receivables,
+        payables,
+        operatingSurplus: totalIncome - totalExpenses,
+        netBalance: finalNetSurplus,
+        savingsRate,
+        cashBalance,
+        cashRunway
+      };
+    }
+
+    function calculateTotalDepreciationAcrossMonths() {
+      return calculateTotalAccumulatedDepreciation(getLatestAccountingMonth());
+    }
+
+    function getAssetBreakdown(upToMonth = null) {
+      const reportMonth = upToMonth || getLatestAccountingMonth();
+      const assets = getLatestRecordsByName(getData(STORAGE_KEYS.assets, []), "name", reportMonth);
+      const investments = getLatestRecordsByName(getData(STORAGE_KEYS.investments, []), "name", reportMonth);
+      const totals = calculateTotals();
+
+      const tangibleAssetsCost = assets.reduce((sum, asset) => sum + Number(asset.historicalCost || 0), 0);
+      const accumulatedDepreciation = assets.reduce((sum, asset) => sum + calculateAccumulatedDepreciation(asset, reportMonth), 0);
+      const assetBookValue = assets.reduce((sum, asset) => sum + calculateAssetBookValue(asset, reportMonth), 0);
+      const conservativeAssetValue = assets.reduce((sum, asset) => sum + getConservativeAssetValue(asset, reportMonth), 0);
+
+      const investmentCost = investments.reduce((sum, item) => sum + Number(item.totalInvested || 0), 0);
+      const investmentCurrentValue = investments.reduce((sum, item) => sum + Number(item.currentValue || 0), 0);
+      const conservativeInvestmentValue = investments.reduce((sum, item) => sum + getConservativeInvestmentValue(item), 0);
+
+      return {
+        cash: totals.cashBalance,
+        receivables: totals.receivables,
+        tangibleAssetsCost,
+        accumulatedDepreciation,
+        assetBookValue,
+        conservativeAssetValue,
+        investmentCost,
+        investmentCurrentValue,
+        conservativeInvestmentValue,
+        totalAssets: totals.cashBalance + totals.receivables + conservativeAssetValue + conservativeInvestmentValue
+      };
+    }
+
+    function getLiabilityBreakdown(upToMonth = null) {
+      const reportMonth = upToMonth || getLatestAccountingMonth();
+      const liabilities = getLatestRecordsByName(getData(STORAGE_KEYS.liabilities, []), "name", reportMonth);
+      const payables = calculateTotals().payables;
+
+      const loans = liabilities
+        .filter((item) => item.status === "outstanding" && item.category === "Loan")
+        .reduce((sum, item) => sum + item.amount, 0);
+
+      const credit = liabilities
+        .filter((item) => item.status === "outstanding" && item.category === "Credit")
+        .reduce((sum, item) => sum + item.amount, 0);
+
+      const unpaidBills = liabilities
+        .filter((item) => item.status === "outstanding" && item.category === "Unpaid Bill")
+        .reduce((sum, item) => sum + item.amount, 0);
+
+      const otherLiabilities = liabilities
+        .filter((item) => {
+          return item.status === "outstanding" &&
+            !["Loan", "Credit", "Unpaid Bill"].includes(item.category);
+        })
+        .reduce((sum, item) => sum + item.amount, 0);
+
+      const totalLiabilities = payables + loans + credit + unpaidBills + otherLiabilities;
+
+      return {
+        accountsPayable: payables,
+        loans,
+        credit,
+        unpaidBills,
+        otherLiabilities,
+        totalLiabilities
+      };
+    }
+
+    function getTotalAssets() {
+      return getAssetBreakdown().totalAssets;
+    }
+
+    function getTotalLiabilities() {
+      return getLiabilityBreakdown().totalLiabilities;
+    }
+
+    function getNetWorth() {
+      return getTotalAssets() - getTotalLiabilities();
+    }
+
+    function getLatestInvestmentRoi() {
+      const investments = getData(STORAGE_KEYS.investments, []);
+      const latestInvestments = getLatestRecordsByName(investments, "name");
+
+      if (latestInvestments.length === 0) {
+        return 0;
+      }
+
+      const totalInvested = latestInvestments.reduce((sum, item) => {
+        return sum + Number(item.totalInvested || 0);
+      }, 0);
+
+      const currentValue = latestInvestments.reduce((sum, item) => {
+        return sum + Number(item.currentValue || 0);
+      }, 0);
+
+      if (totalInvested === 0) {
+        return 0;
+      }
+
+      return ((currentValue - totalInvested) / totalInvested) * 100;
+    }
+
+    function calculateHealthScore() {
+      const totals = calculateTotals();
+      const netWorth = getNetWorth();
+      const roi = getLatestInvestmentRoi();
+
+      let score = 50;
+
+      if (totals.savingsRate >= 20) score += 15;
+      if (totals.savingsRate >= 10 && totals.savingsRate < 20) score += 8;
+      if (totals.cashRunway >= 30) score += 15;
+      if (totals.cashRunway >= 14 && totals.cashRunway < 30) score += 8;
+      if (netWorth > 0) score += 10;
+      if (roi > 0) score += 10;
+
+      if (totals.payables > totals.receivables && totals.payables > 0) score -= 10;
+      if (totals.totalExpenses > totals.totalIncome && totals.totalIncome > 0) score -= 20;
+      if (totals.cashRunway < 7 && totals.totalExpenses > 0) score -= 15;
+
+      return Math.max(0, Math.min(100, score));
+    }
+
+    function renderDashboard() {
+      const totals = calculateTotals();
+
+      document.getElementById("totalIncome").textContent = formatMoney(totals.totalIncome);
+      document.getElementById("totalExpenses").textContent = formatMoney(totals.totalExpenses);
+      document.getElementById("depreciationExpense").textContent = formatMoney(totals.depreciationExpense);
+      document.getElementById("netBalance").textContent = formatMoney(totals.netBalance);
+      document.getElementById("cashBalance").textContent = formatMoney(totals.cashBalance);
+      document.getElementById("totalAssetsDisplay").textContent = formatMoney(getTotalAssets());
+      document.getElementById("totalLiabilitiesDisplay").textContent = formatMoney(getTotalLiabilities());
+      document.getElementById("savingsRate").textContent = formatPercentage(totals.savingsRate);
+      document.getElementById("cashRunway").textContent = `${totals.cashRunway} days`;
+      const projectTotals = calculateProjectTotals();
+      document.getElementById("projectBudgetTotal").textContent = formatMoney(projectTotals.totalBudget);
+      document.getElementById("projectFundingTotal").textContent = formatMoney(projectTotals.totalFunding);
+      document.getElementById("projectSpendingTotal").textContent = formatMoney(projectTotals.totalSpent);
+      document.getElementById("projectFundingGap").textContent = formatMoney(projectTotals.fundingGap);
+      document.getElementById("projectsDoneTotal").textContent = `${projectTotals.completedProjects} / ${projectTotals.totalProjects}`;
+      document.getElementById("receivablesTotal").textContent = formatMoney(totals.receivables);
+      document.getElementById("payablesTotal").textContent = formatMoney(totals.payables);
+      document.getElementById("netWorthTotal").textContent = formatMoney(getNetWorth());
+      document.getElementById("healthScore").textContent = `${calculateHealthScore()}/100`;
+    }
+
+    function getAllAccountingMonths() {
+      const allItems = [
+        ...getData(STORAGE_KEYS.transactions, []),
+        ...getData(STORAGE_KEYS.investments, []),
+        ...getData(STORAGE_KEYS.assets, []),
+        ...getData(STORAGE_KEYS.liabilities, []),
+        ...getData(STORAGE_KEYS.budgets, []),
+        ...getData(STORAGE_KEYS.notes, []),
+        ...getData(STORAGE_KEYS.projects, [])
+      ];
+
+      return [...new Set(allItems.map(getAccountingMonth))]
+        .filter((month) => month && month !== "Unknown")
+        .sort();
+    }
+
+    function getLatestAccountingMonth() {
+      const months = getAllAccountingMonths();
+
+      if (months.length === 0) {
+        return new Date().toISOString().slice(0, 7);
+      }
+
+      return months[months.length - 1];
+    }
+
+    function calculateMonthMetrics(month) {
+      const transactions = getData(STORAGE_KEYS.transactions, []).filter((item) => {
+        return getAccountingMonth(item) === month;
+      });
+
+      const income = sumTransactions(transactions, "income");
+      const expensesBeforeDepreciation = sumTransactions(transactions, "expense");
+      const depreciationExpense = calculateDepreciationExpenseForMonth(month);
+      const expenses = expensesBeforeDepreciation + depreciationExpense;
+      const savings = sumTransactions(transactions, "savings");
+      const investments = sumTransactions(transactions, "investment");
+      const debt = sumTransactions(transactions, "debt");
+
+      const receivables = transactions
+        .filter((item) => item.type === "income" && getTransactionStatus(item) === "unpaid")
+        .reduce((sum, item) => sum + item.amount, 0);
+
+      const payables = transactions
+        .filter((item) => item.type === "expense" && getTransactionStatus(item) === "unpaid")
+        .reduce((sum, item) => sum + item.amount, 0);
+
+      const operatingSurplus = income - expenses;
+      const netBalance = operatingSurplus - savings - investments - debt;
+      const savingsRate = income > 0 ? (savings / income) * 100 : 0;
+
+      const paidTransactions = transactions.filter((item) => getTransactionStatus(item) === "paid");
+      const cashBalance = calculateCashBalance(transactions);
+
+      const paidExpenses = paidTransactions
+        .filter((item) => item.type === "expense")
+        .reduce((sum, item) => sum + item.amount, 0);
+
+      const averageDailyExpense = paidExpenses > 0
+        ? calculateAverageDailyExpense(paidTransactions)
+        : 0;
+
+      const cashRunway = averageDailyExpense > 0
+        ? Math.floor(cashBalance / averageDailyExpense)
+        : 0;
+
+      const monthProjects = getData(STORAGE_KEYS.projects, []).filter((item) => getAccountingMonth(item) === month);
+      const projectBudget = monthProjects.reduce((sum, item) => sum + Number(item.budget || 0), 0);
+      const projectFunding = monthProjects.reduce((sum, item) => sum + Number(item.funding || 0), 0);
+      const projectSpent = monthProjects.reduce((sum, item) => sum + Number(item.spent || 0), 0);
+      const projectFundingGap = Math.max(0, projectBudget - projectFunding);
+      const projectExpectedContribution = monthProjects.reduce((sum, item) => sum + Number(item.expectedContribution || 0), 0);
+      const projectActualContribution = monthProjects.reduce((sum, item) => sum + Number(item.actualContribution || 0), 0);
+      const projectVariance = projectSpent - projectBudget;
+      const projectDoneCount = monthProjects.filter((project) => isProjectComplete(project)).length;
+
+      return {
+        income,
+        expensesBeforeDepreciation,
+        depreciationExpense,
+        expenses,
+        savings,
+        investments,
+        debt,
+        receivables,
+        payables,
+        operatingSurplus,
+        netBalance,
+        cashBalance,
+        savingsRate,
+        cashRunway,
+        netWorth: getNetWorthForMonth(month),
+        budgetUsage: getBudgetUsageForMonth(month),
+        projectBudget,
+        projectFunding,
+        projectSpent,
+        projectFundingGap,
+        projectExpectedContribution,
+        projectActualContribution,
+        projectVariance,
+        projectDoneCount
+      };
+    }
+
+    function getNetWorthForMonth(month) {
+      const assetBreakdown = getAssetBreakdown(month);
+      const liabilityBreakdown = getLiabilityBreakdown(month);
+
+      return assetBreakdown.totalAssets - liabilityBreakdown.totalLiabilities;
+    }
+
+    function getBudgetUsageForMonth(month) {
+      const budgets = getData(STORAGE_KEYS.budgets, []).filter((item) => item.accountingMonth === month);
+      const transactions = getData(STORAGE_KEYS.transactions, []).filter((item) => getAccountingMonth(item) === month);
+
+      if (budgets.length === 0) return 0;
+
+      const totalBudget = budgets.reduce((sum, item) => sum + item.amount, 0);
+      const totalSpent = transactions
+        .filter((item) => item.type === "expense")
+        .reduce((sum, item) => sum + item.amount, 0);
+
+      return totalBudget > 0 ? (totalSpent / totalBudget) * 100 : 0;
+    }
+
+    function formatChange(current, previous, type) {
+      const difference = current - previous;
+      const percentageChange = previous !== 0 ? (difference / previous) * 100 : 0;
+
+      let className = "neutral-change";
+      let sign = "";
+
+      if (difference > 0) {
+        className = "positive-change";
+        sign = "+";
+      }
+
+      if (difference < 0) {
+        className = "negative-change";
+      }
+
+      if (type === "money") {
+        return {
+          text: `${sign}${formatMoney(difference)} (${sign}${percentageChange.toFixed(1)}%)`,
+          className
+        };
+      }
+
+      if (type === "percent") {
+        return {
+          text: `${sign}${difference.toFixed(1)} percentage points`,
+          className
+        };
+      }
+
+      if (type === "days") {
+        return {
+          text: `${sign}${difference.toFixed(0)} days`,
+          className
+        };
+      }
+
+      if (type === "number") {
+        return {
+          text: `${sign}${difference.toFixed(0)}`,
+          className
+        };
+      }
+
+      return {
+        text: `${sign}${difference.toFixed(1)}`,
+        className
+      };
+    }
+
+    function createComparisonCard(label, currentValue, previousValue, displayValue, type) {
+      const change = formatChange(currentValue, previousValue, type);
+
+      return `
+        <div class="comparison-card">
+          <p>${label}</p>
+          <h3>${displayValue}</h3>
+          <small class="${change.className}">
+            Change: ${change.text}
+          </small>
+        </div>
+      `;
+    }
+
+    function renderMonthlyComparison() {
+      const comparisonBox = document.getElementById("monthlyComparisonBox");
+      const months = getAllAccountingMonths();
+
+      if (months.length === 0) {
+        comparisonBox.innerHTML = `
+          <div class="comparison-card">
+            <p>No monthly data yet</p>
+            <h3>Add records</h3>
+            <small class="neutral-change">Monthly comparison will appear here.</small>
+          </div>
+        `;
+        return;
+      }
+
+      const currentMonth = months[months.length - 1];
+      const previousMonth = months.length > 1 ? months[months.length - 2] : currentMonth;
+
+      const current = calculateMonthMetrics(currentMonth);
+      const previous = calculateMonthMetrics(previousMonth);
+
+      comparisonBox.innerHTML = `
+        <div class="comparison-card">
+          <p>Comparing</p>
+          <h3>${currentMonth}</h3>
+          <small class="neutral-change">Previous: ${previousMonth}</small>
+        </div>
+
+        ${createComparisonCard("Income", current.income, previous.income, formatMoney(current.income), "money")}
+        ${createComparisonCard("Expenses", current.expenses, previous.expenses, formatMoney(current.expenses), "money")}
+        ${createComparisonCard("Depreciation", current.depreciationExpense, previous.depreciationExpense, formatMoney(current.depreciationExpense), "money")}
+        ${createComparisonCard("Final Net Surplus", current.netBalance, previous.netBalance, formatMoney(current.netBalance), "money")}
+        ${createComparisonCard("Cash Balance", current.cashBalance, previous.cashBalance, formatMoney(current.cashBalance), "money")}
+        ${createComparisonCard("Receivables", current.receivables, previous.receivables, formatMoney(current.receivables), "money")}
+        ${createComparisonCard("Payables", current.payables, previous.payables, formatMoney(current.payables), "money")}
+        ${createComparisonCard("Cash Runway", current.cashRunway, previous.cashRunway, `${current.cashRunway} days`, "days")}
+        ${createComparisonCard("Final Equity / Net Worth", current.netWorth, previous.netWorth, formatMoney(current.netWorth), "money")}
+        ${createComparisonCard("Budget Usage", current.budgetUsage, previous.budgetUsage, formatPercentage(current.budgetUsage), "percent")}
+        ${createComparisonCard("Project Budget", current.projectBudget, previous.projectBudget, formatMoney(current.projectBudget), "money")}
+        ${createComparisonCard("Project Funding", current.projectFunding, previous.projectFunding, formatMoney(current.projectFunding), "money")}
+        ${createComparisonCard("Project Spending", current.projectSpent, previous.projectSpent, formatMoney(current.projectSpent), "money")}
+        ${createComparisonCard("Project Funding Gap", current.projectFundingGap, previous.projectFundingGap, formatMoney(current.projectFundingGap), "money")}
+        ${createComparisonCard("Project Variance", current.projectVariance, previous.projectVariance, formatMoney(current.projectVariance), "money")}
+        ${createComparisonCard("Projects Done", current.projectDoneCount, previous.projectDoneCount, `${current.projectDoneCount}`, "number")}
+      `;
+    }
+
+    function renderBudgets() {
+      const budgets = getData(STORAGE_KEYS.budgets, []);
+      const transactions = getData(STORAGE_KEYS.transactions, []);
+      const budgetList = document.getElementById("budgetList");
+
+      budgetList.innerHTML = "";
+
+      budgets
+        .sort((a, b) => b.accountingMonth.localeCompare(a.accountingMonth))
+        .forEach((budget) => {
+          const spent = transactions
+            .filter((item) => {
+              return item.type === "expense" &&
+                item.category === budget.category &&
+                getAccountingMonth(item) === budget.accountingMonth;
+            })
+            .reduce((sum, item) => sum + item.amount, 0);
+
+          const percentageUsed = budget.amount > 0 ? (spent / budget.amount) * 100 : 0;
+
+          const item = document.createElement("div");
+          item.className = "list-item";
+          item.innerHTML = `
+            <span>${budget.accountingMonth} | ${budget.category}</span>
+            <strong>${formatMoney(spent)} / ${formatMoney(budget.amount)} (${percentageUsed.toFixed(1)}%)</strong>
+          `;
+
+          budgetList.appendChild(item);
+        });
+    }
+
+    function renderAssets() {
+      const assets = getData(STORAGE_KEYS.assets, []);
+      const assetTable = document.getElementById("assetTable");
+
+      assetTable.innerHTML = "";
+
+      assets
+        .sort((a, b) => getAccountingMonth(b).localeCompare(getAccountingMonth(a)))
+        .forEach((asset) => {
+          const reportMonth = getLatestAccountingMonth();
+          const monthlyDepreciation = calculateMonthlyDepreciation(asset);
+          const accumulatedDepreciation = calculateAccumulatedDepreciation(asset, reportMonth);
+          const bookValue = calculateAssetBookValue(asset, reportMonth);
+          const conservativeValue = getConservativeAssetValue(asset, reportMonth);
+
+          const row = document.createElement("tr");
+          row.innerHTML = `
+            <td>${asset.accountingMonth}</td>
+            <td>${asset.name}</td>
+            <td>${asset.category || "-"}</td>
+            <td>${formatMoney(asset.historicalCost)}</td>
+            <td>${formatMoney(asset.currentValue)}</td>
+            <td>${formatMoney(asset.residualValue)}</td>
+            <td>${asset.usefulLifeMonths || 0} months</td>
+            <td>${Number(asset.depreciationRate || 0).toFixed(2)}%</td>
+            <td>${formatMoney(monthlyDepreciation)}</td>
+            <td>${formatMoney(accumulatedDepreciation)}</td>
+            <td>${formatMoney(bookValue)}</td>
+            <td>${formatMoney(conservativeValue)}</td>
+            <td>
+              <button class="delete-btn" onclick="deleteRecord('${STORAGE_KEYS.assets}', '${asset.id}')">Delete</button>
+            </td>
+          `;
+
+          assetTable.appendChild(row);
+        });
+    }
+
+    function renderLiabilities() {
+      const liabilities = getData(STORAGE_KEYS.liabilities, []);
+      const liabilityTable = document.getElementById("liabilityTable");
+
+      liabilityTable.innerHTML = "";
+
+      liabilities
+        .sort((a, b) => getAccountingMonth(b).localeCompare(getAccountingMonth(a)))
+        .forEach((liability) => {
+          const row = document.createElement("tr");
+          row.innerHTML = `
+            <td>${liability.accountingMonth}</td>
+            <td>${liability.name}</td>
+            <td>${liability.category || "-"}</td>
+            <td>${formatMoney(liability.amount)}</td>
+            <td><span class="status-pill">${liability.status}</span></td>
+            <td>${liability.note || "-"}</td>
+            <td>
+              <button class="delete-btn" onclick="deleteRecord('${STORAGE_KEYS.liabilities}', '${liability.id}')">Delete</button>
+            </td>
+          `;
+
+          liabilityTable.appendChild(row);
+        });
+    }
+
+
+    function calculateProjectTotals() {
+      const projects = getData(STORAGE_KEYS.projects, []);
+
+      const totalBudget = projects.reduce((sum, item) => sum + Number(item.budget || 0), 0);
+      const totalFunding = projects.reduce((sum, item) => sum + Number(item.funding || 0), 0);
+      const totalSpent = projects.reduce((sum, item) => sum + Number(item.spent || 0), 0);
+      const totalExpectedContribution = projects.reduce((sum, item) => sum + Number(item.expectedContribution || 0), 0);
+      const totalActualContribution = projects.reduce((sum, item) => sum + Number(item.actualContribution || 0), 0);
+      const remainingBudget = Math.max(0, totalBudget - totalSpent);
+      const fundingGap = Math.max(0, totalBudget - totalFunding);
+      const availableAfterSpending = totalFunding - totalSpent;
+      const totalVariance = totalSpent - totalBudget;
+      const completedProjects = projects.filter((project) => isProjectComplete(project)).length;
+
+      return {
+        totalBudget,
+        totalFunding,
+        totalSpent,
+        totalExpectedContribution,
+        totalActualContribution,
+        remainingBudget,
+        fundingGap,
+        availableAfterSpending,
+        totalVariance,
+        completedProjects,
+        totalProjects: projects.length
+      };
+    }
+
+
+    function getProjectVariance(project) {
+      const expected = Number(project.budget || 0);
+      const actual = Number(project.spent || 0);
+      const variance = actual - expected;
+      const variancePercent = expected > 0 ? (variance / expected) * 100 : 0;
+
+      let status = "On budget";
+
+      if (variance > 0) {
+        status = "Over budget";
+      }
+
+      if (variance < 0) {
+        status = "Under budget";
+      }
+
+      return {
+        expected,
+        actual,
+        variance,
+        variancePercent,
+        status
+      };
+    }
+
+    function isProjectComplete(project) {
+      return (
+        project.status === "Completed" &&
+        project.deliverableDone === "yes" &&
+        project.fullyPaid === "yes" &&
+        project.proofAdded === "yes"
+      );
+    }
+
+    function getProjectCompletionChecklist(project) {
+      return [
+        {
+          label: "Status marked completed",
+          done: project.status === "Completed"
+        },
+        {
+          label: "Deliverable completed",
+          done: project.deliverableDone === "yes"
+        },
+        {
+          label: "Fully paid",
+          done: project.fullyPaid === "yes"
+        },
+        {
+          label: "Completion proof added",
+          done: project.proofAdded === "yes"
+        }
+      ];
+    }
+
+    function renderProjects() {
+      const projects = getData(STORAGE_KEYS.projects, []);
+      const projectList = document.getElementById("projectList");
+
+      if (!projectList) return;
+
+      projectList.innerHTML = "";
+
+      if (projects.length === 0) {
+        projectList.innerHTML = `
+          <div class="project-card">
+            <h3>No projects yet</h3>
+            <p class="muted">Add a building project, driving school plan, travel plan, or another goal that needs money.</p>
+          </div>
+        `;
+        return;
+      }
+
+      projects
+        .sort((a, b) => getAccountingMonth(b).localeCompare(getAccountingMonth(a)))
+        .forEach((project) => {
+          const progress = project.budget > 0 ? Math.min(100, (project.funding / project.budget) * 100) : 0;
+          const spendProgress = project.budget > 0 ? Math.min(100, (project.spent / project.budget) * 100) : 0;
+          const fundingGap = Math.max(0, project.budget - project.funding);
+          const remainingBudget = Math.max(0, project.budget - project.spent);
+          const variance = getProjectVariance(project);
+          const completionStatus = isProjectComplete(project) ? "Project Done" : "Not Done Yet";
+          const completionClass = isProjectComplete(project) ? "done-good" : "done-warning";
+          const checklist = getProjectCompletionChecklist(project)
+            .map((item) => `
+              <div class="check-row">
+                <span>${item.label}</span>
+                <strong class="${item.done ? "done-good" : "done-warning"}">${item.done ? "Yes" : "No"}</strong>
+              </div>
+            `)
+            .join("");
+
+          const item = document.createElement("div");
+          item.className = "project-card";
+          item.innerHTML = `
+            <h3>${project.name}</h3>
+            <p><strong>${project.category}</strong> | ${project.accountingMonth} | ${project.priority} priority | <span class="status-pill">${project.status}</span></p>
+            <p>Expected Cost: <strong>${formatMoney(project.budget)}</strong> | Actual Spent: <strong>${formatMoney(project.spent)}</strong> | Variance: <strong>${formatMoney(variance.variance)} (${variance.variancePercent.toFixed(1)}%)</strong></p>
+            <p>Variance Status: <strong class="${variance.variance > 0 ? "done-warning" : "done-good"}">${variance.status}</strong></p>
+            <p>Expected Monthly Contribution: <strong>${formatMoney(project.expectedContribution || 0)}</strong> | Actual Monthly Contribution: <strong>${formatMoney(project.actualContribution || 0)}</strong></p>
+            <p>Funding: <strong>${formatMoney(project.funding)}</strong> | Funding Gap: <strong>${formatMoney(fundingGap)}</strong> | Remaining Budget: <strong>${formatMoney(remainingBudget)}</strong> | Deadline: ${project.deadline}</p>
+            <p>Completion Check: <strong class="${completionClass}">${completionStatus}</strong></p>
+            <div class="completion-checklist">${checklist}</div>
+            <p class="muted">${project.note || "No project note added."}</p>
+            <small>Funding progress: ${progress.toFixed(1)}%</small>
+            <div class="project-progress"><div class="project-progress-fill" style="width: ${progress}%"></div></div>
+            <small>Spending progress: ${spendProgress.toFixed(1)}%</small>
+            <div class="project-progress"><div class="project-progress-fill" style="width: ${spendProgress}%"></div></div>
+            <button class="delete-btn" onclick="deleteRecord('${STORAGE_KEYS.projects}', '${project.id}')">Delete Project</button>
+          `;
+
+          projectList.appendChild(item);
+        });
+    }
+
+    function renderProjectFinanceSummary() {
+      const box = document.getElementById("projectFinanceSummary");
+
+      if (!box) return;
+
+      const totals = calculateProjectTotals();
+
+      box.innerHTML = `
+        <div class="report-box">
+          <h3>Project Funding Position</h3>
+          <div class="report-row"><span>Total Project Budgets</span><strong>${formatMoney(totals.totalBudget)}</strong></div>
+          <div class="report-row"><span>Total Funding Available</span><strong>${formatMoney(totals.totalFunding)}</strong></div>
+          <div class="report-row"><span>Total Actual Spending</span><strong>${formatMoney(totals.totalSpent)}</strong></div>
+          <div class="report-row"><span>Total Variance</span><strong>${formatMoney(totals.totalVariance)}</strong></div>
+          <div class="report-row"><span>Available After Spending</span><strong>${formatMoney(totals.availableAfterSpending)}</strong></div>
+          <div class="report-row report-total"><span>Total Funding Gap</span><strong>${formatMoney(totals.fundingGap)}</strong></div>
+        </div>
+
+        <div class="report-box">
+          <h3>Project Control Summary</h3>
+          <div class="report-row"><span>Remaining Project Budget</span><strong>${formatMoney(totals.remainingBudget)}</strong></div>
+          <div class="report-row"><span>Expected Monthly Contributions</span><strong>${formatMoney(totals.totalExpectedContribution)}</strong></div>
+          <div class="report-row"><span>Actual Monthly Contributions</span><strong>${formatMoney(totals.totalActualContribution)}</strong></div>
+          <div class="report-row"><span>Funding Coverage</span><strong>${formatPercentage(totals.totalBudget > 0 ? (totals.totalFunding / totals.totalBudget) * 100 : 0)}</strong></div>
+          <div class="report-row"><span>Spending Usage</span><strong>${formatPercentage(totals.totalBudget > 0 ? (totals.totalSpent / totals.totalBudget) * 100 : 0)}</strong></div>
+          <div class="report-row"><span>Completed Projects</span><strong>${totals.completedProjects} / ${totals.totalProjects}</strong></div>
+          <div class="report-row"><span>Planning Logic</span><strong>Expected vs Actual + Done Check</strong></div>
+        </div>
+      `;
+    }
+
+    function renderNotes() {
+      const notes = getData(STORAGE_KEYS.notes, []);
+      const notesList = document.getElementById("notesList");
+
+      notesList.innerHTML = "";
+
+      notes
+        .sort((a, b) => getAccountingMonth(b).localeCompare(getAccountingMonth(a)))
+        .forEach((note) => {
+          const item = document.createElement("div");
+          item.className = "list-item";
+          item.innerHTML = `
+            <span>${note.accountingMonth} | <strong>${note.title}</strong>: ${note.text}</span>
+            <button class="delete-btn" onclick="deleteRecord('${STORAGE_KEYS.notes}', '${note.id}')">Delete</button>
+          `;
+          notesList.appendChild(item);
+        });
+    }
+
+    function renderFinancialStatement() {
+      const month = getLatestAccountingMonth();
+      const metrics = calculateMonthMetrics(month);
+
+      document.getElementById("financialStatement").innerHTML = `
+        <div class="report-box">
+          <h3>Income Statement - ${month}</h3>
+          <div class="report-row"><span>Recognized Income</span><strong>${formatMoney(metrics.income)}</strong></div>
+          <div class="report-row"><span>Operating Expenses</span><strong>${formatMoney(metrics.expensesBeforeDepreciation)}</strong></div>
+          <div class="report-row"><span>Depreciation Expense</span><strong>${formatMoney(metrics.depreciationExpense)}</strong></div>
+          <div class="report-row"><span>Total Expenses</span><strong>${formatMoney(metrics.expenses)}</strong></div>
+          <div class="report-row report-total"><span>Operating Surplus Before Allocations</span><strong>${formatMoney(metrics.operatingSurplus)}</strong></div>
+          <div class="report-row"><span>Savings Allocation</span><strong>${formatMoney(metrics.savings)}</strong></div>
+          <div class="report-row"><span>Investment Allocation</span><strong>${formatMoney(metrics.investments)}</strong></div>
+          <div class="report-row"><span>Debt Payments</span><strong>${formatMoney(metrics.debt)}</strong></div>
+          <div class="report-row report-total"><span>Final Net Surplus / Deficit</span><strong>${formatMoney(metrics.netBalance)}</strong></div>
+        </div>
+
+        <div class="report-box">
+          <h3>Statement Notes</h3>
+          <div class="report-row"><span>Basis</span><strong>Accrual + Matching</strong></div>
+          <div class="report-row"><span>Period</span><strong>${month}</strong></div>
+          <div class="report-row"><span>Depreciation Method</span><strong>Straight-line</strong></div>
+          <div class="report-row"><span>Recognition Rule</span><strong>Accounting Month</strong></div>
+          <div class="report-row"><span>Cash Rule</span><strong>Paid items only</strong></div>
+          <div class="report-row"><span>Allocation Rule</span><strong>Savings/investments/debt are shown separately after operating surplus</strong></div>
+        </div>
+      `;
+    }
+
+    function renderFinalBalanceSheet() {
+      const month = getLatestAccountingMonth();
+      const assetBreakdown = getAssetBreakdown(month);
+      const liabilityBreakdown = getLiabilityBreakdown(month);
+      const equity = assetBreakdown.totalAssets - liabilityBreakdown.totalLiabilities;
+
+      document.getElementById("finalBalanceSheet").innerHTML = `
+        <div class="report-box">
+          <h3>Assets - ${month}</h3>
+          <div class="report-row"><span>Cash Balance</span><strong>${formatMoney(assetBreakdown.cash)}</strong></div>
+          <div class="report-row"><span>Accounts Receivable</span><strong>${formatMoney(assetBreakdown.receivables)}</strong></div>
+          <div class="report-row"><span>Asset Historical Cost</span><strong>${formatMoney(assetBreakdown.tangibleAssetsCost)}</strong></div>
+          <div class="report-row"><span>Less: Accumulated Depreciation</span><strong>${formatMoney(assetBreakdown.accumulatedDepreciation)}</strong></div>
+          <div class="report-row"><span>Asset Book Value</span><strong>${formatMoney(assetBreakdown.assetBookValue)}</strong></div>
+          <div class="report-row"><span>Conservative Asset Value</span><strong>${formatMoney(assetBreakdown.conservativeAssetValue)}</strong></div>
+          <div class="report-row"><span>Conservative Investment Value</span><strong>${formatMoney(assetBreakdown.conservativeInvestmentValue)}</strong></div>
+          <div class="report-row report-total"><span>Total Assets</span><strong>${formatMoney(assetBreakdown.totalAssets)}</strong></div>
+        </div>
+
+        <div class="report-box">
+          <h3>Liabilities + Equity - ${month}</h3>
+          <div class="report-row"><span>Accounts Payable</span><strong>${formatMoney(liabilityBreakdown.accountsPayable)}</strong></div>
+          <div class="report-row"><span>Loans</span><strong>${formatMoney(liabilityBreakdown.loans)}</strong></div>
+          <div class="report-row"><span>Credit</span><strong>${formatMoney(liabilityBreakdown.credit)}</strong></div>
+          <div class="report-row"><span>Unpaid Bills</span><strong>${formatMoney(liabilityBreakdown.unpaidBills)}</strong></div>
+          <div class="report-row"><span>Other Liabilities</span><strong>${formatMoney(liabilityBreakdown.otherLiabilities)}</strong></div>
+          <div class="report-row report-total"><span>Total Liabilities</span><strong>${formatMoney(liabilityBreakdown.totalLiabilities)}</strong></div>
+          <div class="report-row report-total"><span>Final Equity / Net Worth</span><strong>${formatMoney(equity)}</strong></div>
+          <div class="report-row report-total"><span>Liabilities + Equity</span><strong>${formatMoney(liabilityBreakdown.totalLiabilities + equity)}</strong></div>
+        </div>
+      `;
+    }
+
+    function renderReceivablesPayables() {
+      const transactions = getData(STORAGE_KEYS.transactions, []);
+      const receivables = transactions.filter((item) => item.type === "income" && getTransactionStatus(item) === "unpaid");
+      const payables = transactions.filter((item) => item.type === "expense" && getTransactionStatus(item) === "unpaid");
+
+      const receivableRows = receivables.length
+        ? receivables.map((item) => `<div class="report-row"><span>${item.accountingMonth} | ${item.description}</span><strong>${formatMoney(item.amount)}</strong></div>`).join("")
+        : `<div class="report-row"><span>No receivables</span><strong>${formatMoney(0)}</strong></div>`;
+
+      const payableRows = payables.length
+        ? payables.map((item) => `<div class="report-row"><span>${item.accountingMonth} | ${item.description}</span><strong>${formatMoney(item.amount)}</strong></div>`).join("")
+        : `<div class="report-row"><span>No payables</span><strong>${formatMoney(0)}</strong></div>`;
+
+      document.getElementById("receivablesPayablesBox").innerHTML = `
+        <div class="report-box">
+          <h3>Accounts Receivable</h3>
+          ${receivableRows}
+        </div>
+
+        <div class="report-box">
+          <h3>Accounts Payable</h3>
+          ${payableRows}
+        </div>
+      `;
+    }
+
+    function renderInsights() {
+      const insightsBox = document.getElementById("insightsBox");
+      const totals = calculateTotals();
+      const healthScore = calculateHealthScore();
+      const threshold = getMaterialityThreshold();
+      const transactions = getData(STORAGE_KEYS.transactions, []);
+
+      const materialUnverifiedTransactions = transactions.filter((item) => {
+        return Number(item.amount || 0) >= threshold && !item.reference;
+      });
+
+      const materialOtherTransactions = transactions.filter((item) => {
+        return Number(item.amount || 0) >= threshold && item.category === "Other";
+      });
+
+      const insights = [];
+
+      if (totals.totalIncome === 0) {
+        insights.push({
+          type: "warning",
+          message: "Revenue recognition: Add income in the accounting month it belongs to."
+        });
+      }
+
+      if (totals.payables > totals.receivables && totals.payables > threshold) {
+        insights.push({
+          type: "warning",
+          message: "Prudence alert: Payables are higher than receivables. Watch future cash pressure."
+        });
+      }
+
+      if (materialUnverifiedTransactions.length > 0) {
+        insights.push({
+          type: "warning",
+          message: `Objectivity alert: ${materialUnverifiedTransactions.length} material transaction(s) have no reference or proof.`
+        });
+      }
+
+      if (materialOtherTransactions.length > 0) {
+        insights.push({
+          type: "warning",
+          message: `Consistency alert: ${materialOtherTransactions.length} material transaction(s) are classified as Other. Use a clearer category.`
+        });
+      }
+
+      const projectTotals = calculateProjectTotals();
+
+      if (projectTotals.completedProjects > 0) {
+        insights.push({
+          type: "good",
+          message: `Project completion: ${projectTotals.completedProjects} project(s) passed the done check.`
+        });
+      }
+
+      if (projectTotals.totalVariance > 0) {
+        insights.push({
+          type: "warning",
+          message: `Project variance alert: Actual project spending is ${formatMoney(projectTotals.totalVariance)} over expected total cost.`
+        });
+      }
+
+      if (projectTotals.fundingGap > 0) {
+        insights.push({
+          type: "warning",
+          message: `Project management alert: Your projects have a total funding gap of ${formatMoney(projectTotals.fundingGap)}.`
+        });
+      }
+
+      if (projectTotals.totalBudget > 0 && projectTotals.totalFunding >= projectTotals.totalBudget) {
+        insights.push({
+          type: "good",
+          message: "Project funding looks strong. Your planned project funding covers total project budgets."
+        });
+      }
+
+      if (totals.cashRunway < 14 && totals.totalExpenses > 0) {
+        insights.push({
+          type: "danger",
+          message: "Going concern warning: Cash runway is below 14 days."
+        });
+      } else if (totals.cashRunway >= 30) {
+        insights.push({
+          type: "good",
+          message: "Going concern looks healthier. Cash runway is above 30 days."
+        });
+      }
+
+      insights.push({
+        type: "good",
+        message: "Depreciation applied: depreciable assets use suggested annual rates and straight-line depreciation in the financial statement and balance sheet."
+      });
+
+      insights.push({
+        type: "good",
+        message: "Balance sheet applied: final equity equals total assets minus total liabilities."
+      });
+
+      if (healthScore >= 75) {
+        insights.push({
+          type: "good",
+          message: "Overall business-style financial health score is strong."
+        });
+      } else if (healthScore < 50) {
+        insights.push({
+          type: "danger",
+          message: "Financial health score is weak. Review expenses, payables, runway, and savings."
+        });
+      }
+
+      insightsBox.innerHTML = "";
+
+      insights.forEach((insight) => {
+        const div = document.createElement("div");
+        div.className = `insight ${insight.type}`;
+        div.textContent = insight.message;
+        insightsBox.appendChild(div);
+      });
+    }
+
+    function groupTransactionsByAccountingMonth() {
+      const transactions = getData(STORAGE_KEYS.transactions, []);
+      const monthlyData = {};
+
+      transactions.forEach((item) => {
+        const month = getAccountingMonth(item);
+
+        if (!monthlyData[month]) {
+          monthlyData[month] = { income: 0, expenses: 0 };
+        }
+
+        if (item.type === "income") monthlyData[month].income += item.amount;
+        if (item.type === "expense") monthlyData[month].expenses += item.amount;
+      });
+
+      return monthlyData;
+    }
+
+    function getAssetsLiabilitiesTrend() {
+      const months = getAllAccountingMonths();
+
+      return months.map((month) => {
+        const assets = getAssetBreakdown(month).totalAssets;
+        const liabilities = getLiabilityBreakdown(month).totalLiabilities;
+
+        return { month, assets, liabilities };
+      });
+    }
+
+    function getNetWorthTrend() {
+      const months = getAllAccountingMonths();
+
+      return months.map((month) => ({
+        month,
+        netWorth: getNetWorthForMonth(month)
+      }));
+    }
+
+    function getDepreciationTrend() {
+      const months = getAllAccountingMonths();
+
+      return months.map((month) => ({
+        month,
+        depreciation: calculateDepreciationExpenseForMonth(month)
+      }));
+    }
+
+    function renderCharts() {
+      renderIncomeExpenseChart();
+      renderAssetsLiabilitiesChart();
+      renderNetWorthChart();
+      renderDepreciationChart();
+    }
+
+    function renderIncomeExpenseChart() {
+      const monthlyData = groupTransactionsByAccountingMonth();
+      const labels = Object.keys(monthlyData).sort();
+
+      if (incomeExpenseChart) incomeExpenseChart.destroy();
+
+      incomeExpenseChart = new Chart(document.getElementById("incomeExpenseChart"), {
+        type: "bar",
+        data: {
+          labels,
+          datasets: [
+            { label: "Recognized Income", data: labels.map((month) => monthlyData[month].income) },
+            { label: "Recognized Expenses", data: labels.map((month) => monthlyData[month].expenses + calculateDepreciationExpenseForMonth(month)) }
+          ]
+        },
+        options: { responsive: true }
+      });
+    }
+
+    function renderAssetsLiabilitiesChart() {
+      const trend = getAssetsLiabilitiesTrend();
+
+      if (assetsLiabilitiesChart) assetsLiabilitiesChart.destroy();
+
+      assetsLiabilitiesChart = new Chart(document.getElementById("assetsLiabilitiesChart"), {
+        type: "bar",
+        data: {
+          labels: trend.map((item) => item.month),
+          datasets: [
+            { label: "Assets", data: trend.map((item) => item.assets) },
+            { label: "Liabilities", data: trend.map((item) => item.liabilities) }
+          ]
+        },
+        options: { responsive: true }
+      });
+    }
+
+    function renderNetWorthChart() {
+      const trend = getNetWorthTrend();
+
+      if (netWorthChart) netWorthChart.destroy();
+
+      netWorthChart = new Chart(document.getElementById("netWorthChart"), {
+        type: "line",
+        data: {
+          labels: trend.map((item) => item.month),
+          datasets: [{ label: "Final Equity / Net Worth", data: trend.map((item) => item.netWorth), tension: 0.3 }]
+        },
+        options: { responsive: true }
+      });
+    }
+
+    function renderDepreciationChart() {
+      const trend = getDepreciationTrend();
+
+      if (depreciationChart) depreciationChart.destroy();
+
+      depreciationChart = new Chart(document.getElementById("depreciationChart"), {
+        type: "line",
+        data: {
+          labels: trend.map((item) => item.month),
+          datasets: [{ label: "Depreciation Expense", data: trend.map((item) => item.depreciation), tension: 0.3 }]
+        },
+        options: { responsive: true }
+      });
+    }
+
+    function renderTransactions() {
+      const transactions = getData(STORAGE_KEYS.transactions, []);
+      const tableBody = document.getElementById("transactionTable");
+
+      tableBody.innerHTML = "";
+
+      transactions
+        .sort((a, b) => getAccountingMonth(b).localeCompare(getAccountingMonth(a)))
+        .forEach((transaction) => {
+          const row = document.createElement("tr");
+
+          row.innerHTML = `
+            <td>${transaction.transactionDate || transaction.date}</td>
+            <td>${getAccountingMonth(transaction)}</td>
+            <td>${transaction.description}</td>
+            <td>${transaction.type}</td>
+            <td><span class="status-pill">${getTransactionStatus(transaction)}</span></td>
+            <td>${transaction.category}</td>
+            <td>${formatMoney(transaction.amount)}</td>
+            <td>${transaction.paymentMethod}</td>
+            <td>${transaction.reference || "-"}</td>
+            <td>${transaction.note || "-"}</td>
+            <td>
+              <button class="delete-btn" onclick="deleteRecord('${STORAGE_KEYS.transactions}', '${transaction.id}')">
+                Delete
+              </button>
+            </td>
+          `;
+
+          tableBody.appendChild(row);
+        });
+    }
+
+    function deleteRecord(key, id) {
+      const records = getData(key, []);
+      const updatedRecords = records.filter((item) => item.id !== id);
+
+      saveData(key, updatedRecords);
+      renderApp();
+    }
+
+    document.getElementById("exportJsonBtn").addEventListener("click", () => {
+      const backup = {
+        version: "test4",
+        profile: getData(STORAGE_KEYS.profile, null),
+        transactions: getData(STORAGE_KEYS.transactions, []),
+        budgets: getData(STORAGE_KEYS.budgets, []),
+        investments: getData(STORAGE_KEYS.investments, []),
+        assets: getData(STORAGE_KEYS.assets, []),
+        liabilities: getData(STORAGE_KEYS.liabilities, []),
+        notes: getData(STORAGE_KEYS.notes, []),
+        projects: getData(STORAGE_KEYS.projects, [])
+      };
+
+      downloadFile(
+        "profitpilot-test4-accounting-backup.json",
+        JSON.stringify(backup, null, 2),
+        "application/json"
+      );
+    });
+
+    document.getElementById("exportCsvBtn").addEventListener("click", () => {
+      const transactions = getData(STORAGE_KEYS.transactions, []);
+
+      const headers = [
+        "Transaction Date",
+        "Accounting Month",
+        "Description",
+        "Type",
+        "Status",
+        "Category",
+        "Amount",
+        "Payment Method",
+        "Reference",
+        "Note"
+      ];
+
+      const rows = transactions.map((item) => [
+        item.transactionDate || item.date,
+        getAccountingMonth(item),
+        item.description,
+        item.type,
+        getTransactionStatus(item),
+        item.category,
+        item.amount,
+        item.paymentMethod,
+        item.reference || "",
+        item.note || ""
+      ]);
+
+      const csv = [headers, ...rows]
+        .map((row) => row.map((field) => `"${field}"`).join(","))
+        .join("\n");
+
+      downloadFile("profitpilot-test4-transactions.csv", csv, "text/csv");
+    });
+
+    document.getElementById("importJsonInput").addEventListener("change", (event) => {
+      const file = event.target.files[0];
+
+      if (!file) return;
+
+      const reader = new FileReader();
+
+      reader.onload = (loadEvent) => {
+        try {
+          const backup = JSON.parse(loadEvent.target.result);
+
+          saveData(STORAGE_KEYS.profile, backup.profile || null);
+          saveData(STORAGE_KEYS.transactions, backup.transactions || []);
+          saveData(STORAGE_KEYS.budgets, backup.budgets || []);
+          saveData(STORAGE_KEYS.investments, backup.investments || []);
+          saveData(STORAGE_KEYS.assets, backup.assets || []);
+          saveData(STORAGE_KEYS.liabilities, backup.liabilities || []);
+          saveData(STORAGE_KEYS.notes, backup.notes || []);
+          saveData(STORAGE_KEYS.projects, backup.projects || []);
+
+          renderApp();
+          alert("Backup imported successfully.");
+        } catch (error) {
+          alert("Invalid JSON backup file.");
+        }
+      };
+
+      reader.readAsText(file);
+    });
+
+    function downloadFile(filename, content, type) {
+      const blob = new Blob([content], { type });
+      const url = URL.createObjectURL(blob);
+
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = filename;
+      link.click();
+
+      URL.revokeObjectURL(url);
+    }
+
+    document.getElementById("resetAppBtn").addEventListener("click", () => {
+      const confirmed = confirm(
+        "Are you sure you want to reset all test4 demo data? This cannot be undone."
+      );
+
+      if (!confirmed) return;
+
+      Object.values(STORAGE_KEYS).forEach((key) => localStorage.removeItem(key));
+
+      renderApp();
+    });
+  </script>
+</body>
+</html>
